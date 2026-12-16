@@ -4,14 +4,14 @@
 
 ## 1. Trial Summary & Ground Truth
 
-- **Delivered clip:** `trials/trial_0001/delivered/trial_0001.mp4` (`1280 × 720`, `60 fps`, `5.0 s` / `300` frames, SHA-256 `bba09cf47a02a8497a976d422cf084cf784667dbfa4cdf62b6b24259c7721f11`)
+- **Delivered clip:** [`delivered/trial_0001.mp4`](delivered/trial_0001.mp4) (`1280 × 720`, `60 fps`, `5.0 s` / `300` frames, SHA-256 `bba09cf47a02a8497a976d422cf084cf784667dbfa4cdf62b6b24259c7721f11`)
 - **Matched input (`B0-frames`):** `20` PNG frames decoded directly from the delivered MP4 at `4 fps` (`t = 0.00, 0.25, ..., 4.75 s`). Zero tools allowed.
 - **Private continuation window:** `5.0–7.0 s` (`120` held-out frames).
 - **Ground-truth law:** Rigid 2D rotation \(p(t) = c + R(\omega t)(p_0 - c)\) in screen coordinates (`+x` right, `+y` down; positive \(\omega\) is clockwise).
   - Pivot center: \(c = (680.534,\ 311.570)\) px (deliberately off-center from canvas midpoint `(640, 360)`).
   - Angular velocity: \(\omega = -1.42947\ \text{rad/s}\) (counterclockwise, period \(T = 4.3955\ \text{s}\), ~1.14 full revolutions inside the 5 s observed window).
   - Constellation: `1,000` blue grains in 5 asymmetric Gaussian clusters (`320, 240, 180, 150, 110`), zero boundary clipping over 7 s.
-- **Scorer verification:** All 4 mandatory scorer self-tests (`tests/test_scorer.py`, 8 test cases) passed before evaluation.
+- **Scorer verification:** All 4 mandatory scorer self-tests (`tests/test_phase0_scorer.py`, 8 test cases) passed before evaluation.
 - **Same-constellation reseed noise floor (5 independent seeds, exact parameters):** `TV(t=0) = 0.085`, `TV(0–5 s) = 0.092`.
 
 ---
@@ -40,7 +40,7 @@
 | **Weaker** | **Claude Sonnet 5.5** | Yes / Yes | 0.00% | 0.00% | 0.00 | 0.176 | 0.167 | 0.167 |
 | **Strong** | **Grok 4.7** | Yes / Yes | 0.00% | 0.00% | 0.00 | **0.680** | **0.686** | **0.683** |
 
-*(All 6 synchronized 7-second side-by-side replays are saved under `trials/trial_0001/runs/<run>/replay_<run>.mp4`.)*
+*(All 6 synchronized 7-second side-by-side replays are saved under `runs/<run>/replay_<run>.mp4`.)*
 
 ---
 

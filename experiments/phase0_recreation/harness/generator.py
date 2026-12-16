@@ -456,7 +456,11 @@ def main() -> None:
     parser.add_argument("--trial-id", required=True)
     parser.add_argument("--family", choices=["rotation", "translation", "oscillation"], required=True)
     parser.add_argument("--seed", type=int, required=True)
-    parser.add_argument("--trials-root", type=Path, default=Path("trials"))
+    parser.add_argument(
+        "--trials-root",
+        type=Path,
+        default=Path("experiments/phase0_recreation/trials"),
+    )
     args = parser.parse_args()
 
     gt = generate_trial(args.trial_id, args.family, args.seed, args.trials_root)

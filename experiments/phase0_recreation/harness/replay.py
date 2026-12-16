@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from baseline.generator import DELIVERED_FRAMES, FPS, HEIGHT, WIDTH, render_frame
+from experiments.phase0_recreation.harness.generator import DELIVERED_FRAMES, FPS, HEIGHT, WIDTH, render_frame
 
 PANEL_W = 640
 PANEL_H = 360

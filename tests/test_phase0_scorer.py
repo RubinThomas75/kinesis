@@ -9,8 +9,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from baseline.generator import generate_trial, sample_asymmetric_constellation, simulate_analytic
-from baseline.scorer import evaluate_submission_file, score_trajectories
+from experiments.phase0_recreation.harness.generator import (
+    generate_trial,
+    sample_asymmetric_constellation,
+    simulate_analytic,
+)
+from experiments.phase0_recreation.harness.scorer import evaluate_submission_file, score_trajectories
 
 
 def _write_js_for_positions(path: Path, p0: np.ndarray, params: dict, modifier: str = "exact") -> None:

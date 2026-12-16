@@ -210,7 +210,7 @@ kinesis/
 
 ## 6. Recommended Execution Plan (Decision-Gated)
 
-**Phase 0 (active prerequisite):** Before building custom motion-inspection tools, we first run the blind executable-recreation baseline defined in [`docs/baseline-experiments.md`](baseline-experiments.md) (starting with rigid rotation across multiple Agent B models, paired with a known-dynamics control) to establish a reproducible quantitative motion failure worth fixing.
+**Phase 0 (active prerequisite):** Before building custom motion-inspection tools, we first run the blind executable-recreation baseline defined in [`docs/phase0-baseline-protocol.md`](phase0-baseline-protocol.md) (starting with rigid rotation across multiple Agent B models, paired with a known-dynamics control) to establish a reproducible quantitative motion failure worth fixing.
 
 Once Phase 0 establishes a recurring gap, rather than building the full platform up front, follow the timing-first progression with **Exp 0 as a lightweight unit test** and an explicit **decision gate** before scaling:
 

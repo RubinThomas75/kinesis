@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from baseline.replay import render_side_by_side_replay
-from baseline.scorer import evaluate_submission_file
+from experiments.phase0_recreation.harness.replay import render_side_by_side_replay
+from experiments.phase0_recreation.harness.scorer import evaluate_submission_file
 
 MATRIX = [
     # (run_dir, display_name, tier, condition, render_replay)
@@ -26,7 +26,7 @@ MATRIX = [
 
 
 def main() -> None:
-    trial_dir = Path("trials/trial_0001")
+    trial_dir = Path("experiments/phase0_recreation/trials/trial_0001")
     runs_dir = trial_dir / "runs"
     summary_rows = []
 
