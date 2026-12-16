@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Particle Rotation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 14px system-ui, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #000;
+      color: #ddd;
+    }
+    main {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      height: 100dvh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #101113;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      background: #22252a;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 6px 12px;
+      min-width: 5.5em;
+    }
+    button, input {
+      cursor: pointer;
+    }
+    :focus-visible {
+      outline: 2px solid #48a8ff;
+      outline-offset: 3px;
+    }
+    input {
+      flex: 1;
+      min-width: 0;
+      accent-color: #48a8ff;
+    }
+    #time {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas aria-label="Five clusters of blue particles rotating counterclockwise on black">
+      This animation requires a browser that supports Canvas.
+    </canvas>
+    <div class="controls">
+      <button id="play" type="button">Play</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="Seek through the animation">
+      <span id="time" aria-hidden="true"></span>
+    </div>
+  </main>
+  <noscript>Enable JavaScript to play the animation.</noscript>
+  <script type="application/json" id="scene">__SCENE_JSON__</script>
+  <script>
+    const scene = JSON.parse(document.querySelector("#scene").textContent);
+    const { width, height, fps, frames, pivot: [cx, cy], omega, particles, stamp } = scene;
+    const duration = frames / fps;
+    const canvas = document.querySelector("canvas");
+    const button = document.querySelector("#play");
+    const seek = document.querySelector("#seek");
+    const timeLabel = document.querySelector("#time");
+    canvas.width = width;
+    canvas.height = height;
+    seek.max = frames;
+    const context = canvas.getContext("2d", { alpha: false });
+    const image = context.createImageData(width, height);
+    const pixels = image.data;
+    const black = new Uint8ClampedArray(pixels.length);
+    for (let i = 3; i < black.length; i += 4) black[i] = 255;
+    const offsets = particles.map(([x, y]) => [x - cx, y - cy]);
+
+    // The source renderer snaps particle centers to pixels using ties-to-even.
+    function roundPixel(value) {
+      const lower = Math.floor(value);
+      if (value - lower === 0.5) return lower % 2 === 0 ? lower : lower + 1;
+      return Math.round(value);
+    }
+
+    function drawFrame(frame) {
+      const angle = omega * (frame / fps);
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      pixels.set(black);
+      for (const [x, y] of offsets) {
+        const px = roundPixel(cx + cos * x - sin * y);
+        const py = roundPixel(cy + sin * x + cos * y);
+        for (const [dx, dy, r, g, b] of stamp) {
+          const x = px + dx;
+          const y = py + dy;
+          if (x < 0 || x >= width || y < 0 || y >= height) continue;
+          const i = (y * width + x) * 4;
+          // Overlaps take the brighter stamp pixel, without accumulating glow.
+          if (r <= pixels[i]) continue;
+          pixels[i] = r;
+          pixels[i + 1] = g;
+          pixels[i + 2] = b;
+        }
+      }
+      context.putImageData(image, 0, 0);
+    }
+
+    let playing = false;
+    let playhead = 0;
+    let origin = 0;
+    let requestId = 0;
+    let lastFrame = -1;
+
+    function updateControls() {
+      button.textContent = playing ? "Pause" : playhead === duration ? "Replay" : "Play";
+    }
+
+    function showAt(seconds) {
+      playhead = Math.max(0, Math.min(duration, seconds));
+      // The end position holds the last sampled frame; it isn't a new sample.
+      const index = Math.min(frames, Math.floor(playhead * fps + 1e-9));
+      const frame = Math.min(frames - 1, index);
+      if (frame !== lastFrame) {
+        drawFrame(frame);
+        lastFrame = frame;
+      }
+      seek.value = index;
+      seek.setAttribute("aria-valuetext", `${(index / fps).toFixed(2)} seconds`);
+      timeLabel.textContent = `${(index / fps).toFixed(2)} / ${duration.toFixed(2)}`;
+    }
+
+    function tick(now) {
+      showAt((now - origin) / 1000);
+      if (playhead < duration) {
+        requestId = requestAnimationFrame(tick);
+      } else {
+        pause();
+      }
+    }
+
+    function play() {
+      if (playhead === duration) showAt(0);
+      playing = true;
+      origin = performance.now() - playhead * 1000;
+      updateControls();
+      requestId = requestAnimationFrame(tick);
+    }
+
+    function pause() {
+      playing = false;
+      cancelAnimationFrame(requestId);
+      updateControls();
+    }
+
+    button.addEventListener("click", () => playing ? pause() : play());
+    seek.addEventListener("input", () => {
+      showAt(Number(seek.value) / fps);
+      if (playing && playhead < duration) {
+        origin = performance.now() - playhead * 1000;
+      } else if (playhead === duration) {
+        pause();
+      } else {
+        updateControls();
+      }
+    });
+
+    showAt(0);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) play();
+  </script>
+</body>
+</html>
