@@ -1,0 +1,85 @@
+{
+  "trial_id": "trial_0001",
+  "width": 1280,
+  "height": 720,
+  "fps": 60,
+  "delivered_seconds": 5.0,
+  "total_seconds": 7.0,
+  "delivered_frames": 300,
+  "total_frames": 420,
+  "num_particles": 1000,
+  "params": {
+    "family": "rotation",
+    "seed": 1001,
+    "cx": 680.534,
+    "cy": 311.57,
+    "omega": -1.42947,
+    "max_radius": 275.57,
+    "anchor_x": 680.534,
+    "anchor_y": 311.57
+  },
+  "clusters_t0": [
+    {
+      "count": 320,
+      "center_t0": [
+        583.33,
+        416.86
+      ],
+      "radius_from_anchor": 143.3,
+      "angle_t0_rad": 2.3163,
+      "sigma_radial": 23.42,
+      "sigma_tangential": 16.53
+    },
+    {
+      "count": 240,
+      "center_t0": [
+        483.0,
+        396.32
+      ],
+      "radius_from_anchor": 214.94,
+      "angle_t0_rad": 2.7363,
+      "sigma_radial": 12.4,
+      "sigma_tangential": 30.31
+    },
+    {
+      "count": 180,
+      "center_t0": [
+        618.84,
+        140.48
+      ],
+      "radius_from_anchor": 181.88,
+      "angle_t0_rad": 4.3663,
+      "sigma_radial": 19.29,
+      "sigma_tangential": 15.16
+    },
+    {
+      "count": 150,
+      "center_t0": [
+        724.39,
+        375.06
+      ],
+      "radius_from_anchor": 77.16,
+      "angle_t0_rad": 0.9663,
+      "sigma_radial": 15.16,
+      "sigma_tangential": 13.78
+    },
+    {
+      "count": 110,
+      "center_t0": [
+        911.5,
+        326.9
+      ],
+      "radius_from_anchor": 231.48,
+      "angle_t0_rad": 0.0663,
+      "sigma_radial": 12.4,
+      "sigma_tangential": 12.4
+    }
+  ],
+  "bounds_7s": {
+    "min_x": 418.86,
+    "max_x": 942.21,
+    "min_y": 49.89,
+    "max_y": 573.24
+  },
+  "delivered_mp4_sha256": "bba09cf47a02a8497a976d422cf084cf784667dbfa4cdf62b6b24259c7721f11"
+}

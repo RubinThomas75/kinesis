@@ -1,0 +1,152 @@
+{
+  "trial_id": "trial_0001",
+  "width": 1280,
+  "height": 720,
+  "fps": 60,
+  "delivered_seconds": 5.0,
+  "delivered_frames": 300,
+  "mp4_filename": "trial_0001.mp4",
+  "mp4_sha256": "bba09cf47a02a8497a976d422cf084cf784667dbfa4cdf62b6b24259c7721f11",
+  "b0_frames_4fps": [
+    {
+      "index": 0,
+      "source_frame": 0,
+      "t_seconds": 0.0,
+      "filename": "frame_00_t0.00s.png",
+      "sha256": "821d6cca25e4f93bb6af7318aa7fcac8e555ae33026f653f5a3ee3546fb23427"
+    },
+    {
+      "index": 1,
+      "source_frame": 15,
+      "t_seconds": 0.25,
+      "filename": "frame_01_t0.25s.png",
+      "sha256": "516d3fd8c960816e0f53ef4f323c576f90af951218b5cdb6617eb820d2d6aca6"
+    },
+    {
+      "index": 2,
+      "source_frame": 30,
+      "t_seconds": 0.5,
+      "filename": "frame_02_t0.50s.png",
+      "sha256": "dd6b8990896ee3993d549f966ac0e19cecf0670d4cea5b7e0fe8e78f2eb74a83"
+    },
+    {
+      "index": 3,
+      "source_frame": 45,
+      "t_seconds": 0.75,
+      "filename": "frame_03_t0.75s.png",
+      "sha256": "0cb5bd31a49fd143a723b4fe9ad61f591b510dfecee985504687265eace7a705"
+    },
+    {
+      "index": 4,
+      "source_frame": 60,
+      "t_seconds": 1.0,
+      "filename": "frame_04_t1.00s.png",
+      "sha256": "6faf4a288a1d17ba03676dca37a9c916c94ab3fd53d9c0a8123aa385dca150a5"
+    },
+    {
+      "index": 5,
+      "source_frame": 75,
+      "t_seconds": 1.25,
+      "filename": "frame_05_t1.25s.png",
+      "sha256": "9fac1716a0e76595d01fd8ae6ba97139267517fa033bb487260fcc3617598cf2"
+    },
+    {
+      "index": 6,
+      "source_frame": 90,
+      "t_seconds": 1.5,
+      "filename": "frame_06_t1.50s.png",
+      "sha256": "48f22e7323e66cdfd35c8c6907417a5ae51d814a9b4f643f80c123dbc1ca7e35"
+    },
+    {
+      "index": 7,
+      "source_frame": 105,
+      "t_seconds": 1.75,
+      "filename": "frame_07_t1.75s.png",
+      "sha256": "d1671265b2580229b6a257c1e651bfa4752965064a3c43b8745138ed3a952286"
+    },
+    {
+      "index": 8,
+      "source_frame": 120,
+      "t_seconds": 2.0,
+      "filename": "frame_08_t2.00s.png",
+      "sha256": "f1c8c902953f00d9c9f29e9b9e667183def6806d0ee6a5a0743097dc355e2728"
+    },
+    {
+      "index": 9,
+      "source_frame": 135,
+      "t_seconds": 2.25,
+      "filename": "frame_09_t2.25s.png",
+      "sha256": "16393b593f798f9018f75bf94169e595a72d39e6c59e9da6e53a7ac8d88adfe6"
+    },
+    {
+      "index": 10,
+      "source_frame": 150,
+      "t_seconds": 2.5,
+      "filename": "frame_10_t2.50s.png",
+      "sha256": "7a37b1b5e182bf486ff2403ada6341e895df7deda50f945743a1ec280b62882e"
+    },
+    {
+      "index": 11,
+      "source_frame": 165,
+      "t_seconds": 2.75,
+      "filename": "frame_11_t2.75s.png",
+      "sha256": "af6ea2c3d2b0ab4711cd24e845bf0dd3cdfa71cb4ddef32084d0ff55207de4f8"
+    },
+    {
+      "index": 12,
+      "source_frame": 180,
+      "t_seconds": 3.0,
+      "filename": "frame_12_t3.00s.png",
+      "sha256": "46e15159fa3181875a3e1dc1c55ea251ac20e3be78b0daf40162711de511480a"
+    },
+    {
+      "index": 13,
+      "source_frame": 195,
+      "t_seconds": 3.25,
+      "filename": "frame_13_t3.25s.png",
+      "sha256": "4a3214798a3eabb64eec4fd9643639cade43ad93424b2e3320e098264842d7f6"
+    },
+    {
+      "index": 14,
+      "source_frame": 210,
+      "t_seconds": 3.5,
+      "filename": "frame_14_t3.50s.png",
+      "sha256": "41d9d43ffe146cbfd448b4b2f41066327efeef868cab96fcf0d0139e37aff3f5"
+    },
+    {
+      "index": 15,
+      "source_frame": 225,
+      "t_seconds": 3.75,
+      "filename": "frame_15_t3.75s.png",
+      "sha256": "533cc807fe4eb7a99122341b1144bbef8dfb4bb17e428232abf1ed71c9b4c9b6"
+    },
+    {
+      "index": 16,
+      "source_frame": 240,
+      "t_seconds": 4.0,
+      "filename": "frame_16_t4.00s.png",
+      "sha256": "ba1308732641c1dc2f155bcacb01cc4ac77f1e7e2e0aa4291fe5081afe5a35d0"
+    },
+    {
+      "index": 17,
+      "source_frame": 255,
+      "t_seconds": 4.25,
+      "filename": "frame_17_t4.25s.png",
+      "sha256": "6d6eeadd6fd3f0ceb89acbed99c5dd03c5aab3f097eaecbbe3724f24dd5e62fd"
+    },
+    {
+      "index": 18,
+      "source_frame": 270,
+      "t_seconds": 4.5,
+      "filename": "frame_18_t4.50s.png",
+      "sha256": "123c2e2f8b6228d6c1d8a98592b9a21e65274980a3f1b986973563637a76dd8b"
+    },
+    {
+      "index": 19,
+      "source_frame": 285,
+      "t_seconds": 4.75,
+      "filename": "frame_19_t4.75s.png",
+      "sha256": "41996a9e42f5c646b7165c9af3e648be931a42b0f521bd02a8c7a0d355502530"
+    }
+  ]
+}
