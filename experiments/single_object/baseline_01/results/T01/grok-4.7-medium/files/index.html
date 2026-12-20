@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#060e15">
+    <title>Blue Bounce</title>
+    <style>
+      html, body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #060e15;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100vw;
+        max-height: 100vh;
+        max-height: 100dvh;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene" width="1280" height="720" aria-label="A shaded blue ball bouncing above a thin line"></canvas>
+    <script>
+      const WIDTH = 1280;
+      const HEIGHT = 720;
+      const BG = [6, 14, 21];
+      const LINE = [80, 101, 122];
+      const PEAK_Y = 156.5;
+      const GRAVITY = 2400;
+      const HALF_PERIOD = 0.6;
+      const PERIOD = 1.2;
+      const BALL_X = 640.5;
+      const BALL_R = 34;
+      const HIGHLIGHT_DX = -19.65;
+      const HIGHLIGHT_DY = -37.5;
+      const GRADIENT_SCALE = 80.28;
+      const STOPS = [
+        [0.0, 114, 200, 252],
+        [0.353, 93, 188, 245],
+        [0.708, 67, 151, 226],
+        [1.0, 38, 105, 206],
+      ];
+
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const frozen = new URLSearchParams(location.search).get("t");
+
+      function ballY(time) {
+        const wrapped = ((time % PERIOD) + PERIOD) % PERIOD;
+        const tau = wrapped <= HALF_PERIOD ? wrapped : PERIOD - wrapped;
+        return PEAK_Y + 0.5 * GRAVITY * tau * tau;
+      }
+
+      function shade(t) {
+        const clamped = Math.min(1, Math.max(0, t));
+        for (let i = 1; i < STOPS.length; i++) {
+          if (clamped <= STOPS[i][0] || i === STOPS.length - 1) {
+            const a = STOPS[i - 1];
+            const b = STOPS[i];
+            const u = (clamped - a[0]) / (b[0] - a[0] || 1);
+            return [
+              a[1] + (b[1] - a[1]) * u,
+              a[2] + (b[2] - a[2]) * u,
+              a[3] + (b[3] - a[3]) * u,
+            ];
+          }
+        }
+        return STOPS[STOPS.length - 1].slice(1);
+      }
+
+      function drawLine(image) {
+        const y0 = 623.5;
+        const x1 = 169;
+        const x2 = 1111;
+        const half = 1.7;
+        const data = image.data;
+        for (let y = 618; y <= 628; y++) {
+          for (let x = 164; x <= 1116; x++) {
+            const px = Math.min(x2, Math.max(x1, x + 0.5));
+            const dist = Math.hypot(x + 0.5 - px, y + 0.5 - y0);
+            const cov = Math.min(1, Math.max(0, half + 0.5 - dist));
+            if (cov <= 0) continue;
+            const i = (y * WIDTH + x) * 4;
+            data[i] = BG[0] * (1 - cov) + LINE[0] * cov;
+            data[i + 1] = BG[1] * (1 - cov) + LINE[1] * cov;
+            data[i + 2] = BG[2] * (1 - cov) + LINE[2] * cov;
+          }
+        }
+      }
+
+      function drawBall(image, cy) {
+        const data = image.data;
+        const fx = BALL_X + HIGHLIGHT_DX;
+        const fy = cy + HIGHLIGHT_DY;
+        const x0 = Math.max(0, Math.floor(BALL_X - BALL_R - 2));
+        const x1 = Math.min(WIDTH - 1, Math.ceil(BALL_X + BALL_R + 2));
+        const y0 = Math.max(0, Math.floor(cy - BALL_R - 2));
+        const y1 = Math.min(HEIGHT - 1, Math.ceil(cy + BALL_R + 2));
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const dist = Math.hypot(x + 0.5 - BALL_X, y + 0.5 - cy);
+            const cov = Math.min(1, Math.max(0, BALL_R + 0.5 - dist));
+            if (cov <= 0) continue;
+            const t = Math.hypot(x + 0.5 - fx, y + 0.5 - fy) / GRADIENT_SCALE;
+            const color = shade(t);
+            const i = (y * WIDTH + x) * 4;
+            data[i] = data[i] * (1 - cov) + color[0] * cov;
+            data[i + 1] = data[i + 1] * (1 - cov) + color[1] * cov;
+            data[i + 2] = data[i + 2] * (1 - cov) + color[2] * cov;
+          }
+        }
+      }
+
+      function draw(time) {
+        const image = ctx.createImageData(WIDTH, HEIGHT);
+        const data = image.data;
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = BG[0];
+          data[i + 1] = BG[1];
+          data[i + 2] = BG[2];
+          data[i + 3] = 255;
+        }
+        drawLine(image);
+        drawBall(image, ballY(time));
+        ctx.putImageData(image, 0, 0);
+      }
+
+      function fitCanvas() {
+        const scale = Math.min(window.innerWidth / WIDTH, window.innerHeight / HEIGHT);
+        canvas.style.width = `${WIDTH * scale}px`;
+        canvas.style.height = `${HEIGHT * scale}px`;
+        canvas.style.margin = `${(window.innerHeight - HEIGHT * scale) / 2}px auto`;
+      }
+
+      window.addEventListener("resize", fitCanvas);
+      fitCanvas();
+
+      if (frozen !== null && frozen !== "") {
+        draw(Number(frozen) || 0);
+      } else {
+        const start = performance.now();
+        const tick = (now) => {
+          draw((now - start) / 1000);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    </script>
+  </body>
+</html>

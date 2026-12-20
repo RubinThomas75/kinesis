@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bouncing Sphere Animation Recreation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #060e15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    canvas {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1280" height="720"></canvas>
+  <script>
+    const W = 1280;
+    const H = 720;
+    const BALL_X = 640;
+    const BALL_R = 34;
+    const Y_TOP = 156;
+    const Y_TRAVEL = 432;
+    const PERIOD = 1.2;
+    const HALF_PERIOD = 0.6;
+    const FLOOR_Y = 623;
+    const FLOOR_X0 = 168.5;
+    const FLOOR_X1 = 1111.5;
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+
+    // Pre-render the 3D Lambertian-shaded sphere onto an offscreen sprite once
+    const PAD = 2;
+    const SPRITE_SIZE = (BALL_R + PAD) * 2;
+    const sprite = document.createElement("canvas");
+    sprite.width = SPRITE_SIZE;
+    sprite.height = SPRITE_SIZE;
+    const sctx = sprite.getContext("2d");
+    const img = sctx.createImageData(SPRITE_SIZE, SPRITE_SIZE);
+    const center = BALL_R + PAD;
+
+    for (let py = 0; py < SPRITE_SIZE; py++) {
+      for (let px = 0; px < SPRITE_SIZE; px++) {
+        const dx = px + 0.5 - center;
+        const dy = py + 0.5 - center;
+        const dist = Math.hypot(dx, dy);
+        const alpha = Math.max(0, Math.min(1, BALL_R + 0.5 - dist));
+        if (alpha <= 0) continue;
+
+        const nx = Math.max(-1, Math.min(1, dx / BALL_R));
+        const ny = Math.max(-1, Math.min(1, dy / BALL_R));
+        const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+
+        const r = Math.max(0, Math.min(255, Math.round(63.84 - 13.57 * nx - 25.71 * ny + 16.69 * nz)));
+        const g = Math.max(0, Math.min(255, Math.round(147.76 - 19.96 * nx - 37.30 * ny + 22.15 * nz)));
+        const b = Math.max(0, Math.min(255, Math.round(225.69 - 9.24 * nx - 18.54 * ny + 10.44 * nz)));
+
+        const idx = (py * SPRITE_SIZE + px) * 4;
+        img.data[idx] = r;
+        img.data[idx + 1] = g;
+        img.data[idx + 2] = b;
+        img.data[idx + 3] = Math.round(alpha * 255);
+      }
+    }
+    sctx.putImageData(img, 0, 0);
+
+    function drawFrame(tSec) {
+      ctx.fillStyle = "#060e15";
+      ctx.fillRect(0, 0, W, H);
+
+      const phase = ((tSec % PERIOD) + PERIOD) % PERIOD / HALF_PERIOD;
+      const u = phase <= 1 ? phase : 2 - phase;
+      const cy = Y_TOP + Y_TRAVEL * u * u;
+
+      ctx.drawImage(sprite, BALL_X - center, cy - center);
+
+      ctx.strokeStyle = "#53667a";
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(FLOOR_X0, FLOOR_Y);
+      ctx.lineTo(FLOOR_X1, FLOOR_Y);
+      ctx.stroke();
+    }
+
+    let startMs = null;
+    function tick(now) {
+      if (startMs === null) startMs = now;
+      drawFrame((now - startMs) / 1000);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

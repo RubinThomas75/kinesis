@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Bouncing ball</title>
+<style>
+html,body{margin:0;height:100%;background:#060e15;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0}
+#floor{position:absolute;left:170px;top:622px;width:942px;height:2px;background:rgba(80,102,124,.9)}
+#ball{position:absolute;left:606.5px;top:0;width:67px;height:67px;border-radius:50%;
+background:radial-gradient(circle at 40% 25%,#7cc4fb 0%,#5ab4f8 35%,#2f78d4 100%)}
+</style>
+<div id="stage"><div id="floor"></div><div id="ball"></div></div>
+<script>
+const stage=document.getElementById('stage'),ball=document.getElementById('ball');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
+stage.style.transform=`scale(${s}) translate(-50%,-50%)`;stage.style.left='50%';stage.style.top='50%';
+stage.style.transform=`translate(${-640*s}px,${-360*s}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+const P=1200,TOP=156,BOT=588;
+function tick(t){const p=(t%P)/P;
+const k=p<.5?p*2:(1-p)*2; // 0 at top, 1 at bottom
+const yy=TOP+(BOT-TOP)*k*k;
+ball.style.transform=`translateY(${yy-33.5}px)`;requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+</script>

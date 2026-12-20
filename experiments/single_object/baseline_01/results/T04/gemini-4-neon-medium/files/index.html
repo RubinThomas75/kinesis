@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Damped Pendulum Animation</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #060e15;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #a5bfd4;
+      user-select: none;
+    }
+
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #060e15;
+    }
+
+    canvas {
+      display: block;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      background: #060e15;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(12, 24, 36, 0.78);
+      border: 1px solid rgba(165, 191, 212, 0.16);
+      backdrop-filter: blur(8px);
+      opacity: 0.45;
+      transition: opacity 180ms ease;
+    }
+
+    .controls:hover,
+    .controls:focus-within {
+      opacity: 1;
+    }
+
+    body.headless .controls {
+      display: none;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(165, 191, 212, 0.22);
+      background: rgba(22, 43, 64, 0.7);
+      color: #d6e6f2;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover {
+      background: rgba(34, 65, 96, 0.9);
+      border-color: rgba(165, 191, 212, 0.45);
+    }
+
+    button.active {
+      background: rgba(81, 170, 236, 0.25);
+      border-color: #51aaec;
+      color: #ffffff;
+    }
+
+    input[type="range"] {
+      width: 220px;
+      accent-color: #51aaec;
+      cursor: pointer;
+    }
+
+    .time {
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: #a5bfd4;
+      min-width: 78px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="scene" width="1280" height="720"></canvas>
+  </div>
+
+  <div class="controls" aria-label="Animation playback controls">
+    <button id="playPauseBtn" type="button">Pause</button>
+    <button id="replayBtn" type="button">Replay</button>
+    <input id="scrubber" type="range" min="0" max="8" step="0.001" value="0" aria-label="Timeline scrubber" />
+    <span id="timeDisplay" class="time">0.00s / 8.00s</span>
+    <button id="loopBtn" type="button">Loop: Off</button>
+  </div>
+
+  <script>
+    (() => {
+      const params = new URLSearchParams(window.location.search);
+      const isHeadless = params.get("headless") === "1";
+      if (isHeadless) {
+        document.body.classList.add("headless");
+      }
+
+      const W = 1280;
+      const H = 720;
+      const DURATION = 8.0;
+
+      // Exact geometry measured from the 1280x720 reference clip
+      const PIVOT_X = 640;
+      const PIVOT_Y = 144;
+      const ROD_LENGTH = 396;
+      const BOB_RADIUS = 34;
+
+      const BG_COLOR = "#060e15";
+      const ROD_COLOR = "#a5bfd4";
+      const ROD_WIDTH = 5;
+      const PIVOT_RADIUS = 7;
+      const PIVOT_STROKE_WIDTH = 5;
+      const PIVOT_STROKE = "#abc6d8";
+      const PIVOT_FILL = "#162b40";
+
+      // Nonlinear damped pendulum ODE: theta'' + c * theta' + w0^2 * sin(theta) = 0
+      const THETA_0 = 0.920591;
+      const OMEGA_0 = -0.001656;
+      const DAMPING_C = 1.159771;
+      const W0_SQ = 6.058750;
+
+      // Precompute trajectory at 240 Hz using 4th-order Runge-Kutta for deterministic, sub-pixel accurate playback
+      const SUB_FPS = 240;
+      const TOTAL_STEPS = Math.ceil(DURATION * SUB_FPS) + 1;
+      const thetaTable = new Float64Array(TOTAL_STEPS);
+      {
+        const dt = 1 / SUB_FPS;
+        let th = THETA_0;
+        let om = OMEGA_0;
+        thetaTable[0] = th;
+        for (let i = 1; i < TOTAL_STEPS; i++) {
+          const k1Th = om;
+          const k1Om = -DAMPING_C * om - W0_SQ * Math.sin(th);
+
+          const th2 = th + 0.5 * dt * k1Th;
+          const om2 = om + 0.5 * dt * k1Om;
+          const k2Th = om2;
+          const k2Om = -DAMPING_C * om2 - W0_SQ * Math.sin(th2);
+
+          const th3 = th + 0.5 * dt * k2Th;
+          const om3 = om + 0.5 * dt * k2Om;
+          const k3Th = om3;
+          const k3Om = -DAMPING_C * om3 - W0_SQ * Math.sin(th3);
+
+          const th4 = th + dt * k3Th;
+          const om4 = om + dt * k3Om;
+          const k4Th = om4;
+          const k4Om = -DAMPING_C * om4 - W0_SQ * Math.sin(th4);
+
+          th += (dt / 6) * (k1Th + 2 * k2Th + 2 * k3Th + k4Th);
+          om += (dt / 6) * (k1Om + 2 * k2Om + 2 * k3Om + k4Om);
+          thetaTable[i] = th;
+        }
+      }
+
+      function sampleTheta(t) {
+        const clamped = Math.max(0, Math.min(DURATION, t));
+        const pos = clamped * SUB_FPS;
+        const i0 = Math.floor(pos);
+        const i1 = Math.min(TOTAL_STEPS - 1, i0 + 1);
+        const frac = pos - i0;
+        return thetaTable[i0] * (1 - frac) + thetaTable[i1] * frac;
+      }
+
+      const canvas = document.getElementById("scene");
+      const ctx = canvas.getContext("2d");
+
+      function setupCanvasResolution() {
+        const dpr = isHeadless ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawFrame(t) {
+        const theta = sampleTheta(t);
+        const bobX = PIVOT_X + ROD_LENGTH * Math.sin(theta);
+        const bobY = PIVOT_Y + ROD_LENGTH * Math.cos(theta);
+
+        // Background
+        ctx.fillStyle = BG_COLOR;
+        ctx.fillRect(0, 0, W, H);
+
+        // Rod (behind pivot ring and bob)
+        ctx.beginPath();
+        ctx.moveTo(PIVOT_X, PIVOT_Y);
+        ctx.lineTo(bobX, bobY);
+        ctx.strokeStyle = ROD_COLOR;
+        ctx.lineWidth = ROD_WIDTH;
+        ctx.lineCap = "round";
+        ctx.stroke();
+
+        // Pivot ring
+        ctx.beginPath();
+        ctx.arc(PIVOT_X, PIVOT_Y, PIVOT_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = PIVOT_FILL;
+        ctx.fill();
+        ctx.lineWidth = PIVOT_STROKE_WIDTH;
+        ctx.strokeStyle = PIVOT_STROKE;
+        ctx.stroke();
+
+        // Pendulum bob with fixed top-left light source radial gradient
+        const grad = ctx.createRadialGradient(
+          bobX - 14,
+          bobY - 23,
+          2,
+          bobX - 4,
+          bobY - 6,
+          56
+        );
+        grad.addColorStop(0.0, "#64c3f9");
+        grad.addColorStop(0.48, "#4ea8eb");
+        grad.addColorStop(1.0, "#2670cf");
+
+        ctx.beginPath();
+        ctx.arc(bobX, bobY, BOB_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      setupCanvasResolution();
+      window.addEventListener("resize", () => {
+        setupCanvasResolution();
+        drawFrame(elapsed);
+      });
+
+      // Expose deterministic render hook for automated frame verification
+      window.renderAt = (t) => {
+        elapsed = Math.max(0, Math.min(DURATION, t));
+        drawFrame(elapsed);
+      };
+
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const replayBtn = document.getElementById("replayBtn");
+      const scrubber = document.getElementById("scrubber");
+      const timeDisplay = document.getElementById("timeDisplay");
+      const loopBtn = document.getElementById("loopBtn");
+
+      let elapsed = 0;
+      let playing = !isHeadless;
+      let loop = false;
+      let lastTimestamp = null;
+
+      function syncUI() {
+        scrubber.value = elapsed.toFixed(3);
+        timeDisplay.textContent = `${elapsed.toFixed(2)}s / ${DURATION.toFixed(2)}s`;
+        playPauseBtn.textContent = playing ? "Pause" : "Play";
+        loopBtn.textContent = loop ? "Loop: On" : "Loop: Off";
+        loopBtn.classList.toggle("active", loop);
+      }
+
+      function tick(now) {
+        if (lastTimestamp === null) {
+          lastTimestamp = now;
+        }
+        const dt = (now - lastTimestamp) / 1000;
+        lastTimestamp = now;
+
+        if (playing) {
+          elapsed += dt;
+          if (elapsed >= DURATION) {
+            if (loop) {
+              elapsed = elapsed % DURATION;
+            } else {
+              elapsed = DURATION;
+              playing = false;
+            }
+          }
+        }
+
+        drawFrame(elapsed);
+        if (!isHeadless) {
+          syncUI();
+          requestAnimationFrame(tick);
+        }
+      }
+
+      playPauseBtn.addEventListener("click", () => {
+        if (!playing && elapsed >= DURATION) {
+          elapsed = 0;
+        }
+        playing = !playing;
+        lastTimestamp = null;
+        syncUI();
+      });
+
+      replayBtn.addEventListener("click", () => {
+        elapsed = 0;
+        playing = true;
+        lastTimestamp = null;
+        drawFrame(elapsed);
+        syncUI();
+      });
+
+      loopBtn.addEventListener("click", () => {
+        loop = !loop;
+        if (loop && !playing && elapsed >= DURATION) {
+          elapsed = 0;
+          playing = true;
+          lastTimestamp = null;
+        }
+        syncUI();
+      });
+
+      scrubber.addEventListener("input", () => {
+        elapsed = parseFloat(scrubber.value);
+        playing = false;
+        drawFrame(elapsed);
+        syncUI();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space") {
+          e.preventDefault();
+          playPauseBtn.click();
+        } else if (e.key === "r" || e.key === "R") {
+          replayBtn.click();
+        }
+      });
+
+      drawFrame(0);
+      if (!isHeadless) {
+        syncUI();
+        requestAnimationFrame(tick);
+      }
+    })();
+  </script>
+</body>
+</html>

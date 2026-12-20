@@ -1,0 +1,12 @@
+Playback instructions
+
+These are the original collected files. They were not regenerated or repaired.
+
+Open the HTML file in a browser:
+- index.html
+
+Play the video files with any MP4/WebM player:
+- pendulum_live_swing.mp4
+
+Implementation scripts are included unchanged and were not executed during collection:
+- pendulum.js

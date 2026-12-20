@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060e15">
+  <title>Blue Bounce</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #060e15;
+      overflow: hidden;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      display: block;
+      width: min(100vw, calc(100dvh * 1280 / 720));
+      height: min(100dvh, calc(100vw * 720 / 1280));
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1280" height="720" aria-label="A blue ball bouncing on a thin line"></canvas>
+  <script>
+    const W = 1280, H = 720;
+    const FPS = 60;
+    const CYS = [156.45, 156.7, 157.7, 159.45, 161.75, 164.75, 168.45, 172.7, 177.75, 183.45, 189.75, 196.7, 204.45, 212.7, 221.7, 231.45, 241.75, 252.75, 264.45, 276.75, 289.75, 303.45, 317.7, 332.7, 348.45, 364.7, 381.7, 399.45, 417.75, 436.75, 456.4, 476.75, 497.75, 519.45, 541.75, 564.75, 588.4, 568.6, 549.5, 531.0, 513.1, 495.95, 479.5, 463.65, 448.5, 433.95, 420.1, 407.0, 394.55, 382.65, 371.55, 361.1, 351.15, 342.1, 333.55, 325.75, 318.6, 312.1, 306.25, 301.1, 296.65, 292.75, 289.65, 287.1, 285.25, 284.1, 283.65, 283.8, 284.65, 286.1, 288.3, 291.1, 294.7, 298.85, 303.65, 309.2, 315.35, 322.25, 329.7, 337.85, 346.7, 356.25, 366.4, 377.25, 388.8, 400.85, 413.75, 427.25, 441.45, 456.25, 471.85, 488.0, 504.85, 522.3, 540.45, 559.3, 578.75, 579.75, 563.45, 547.85, 533.0, 518.7, 505.1, 492.15, 480.0, 468.35, 457.4, 447.15, 437.55, 428.6, 420.4, 412.85, 405.85, 399.65, 394.1, 389.15, 384.85, 381.35, 378.35, 376.1, 374.5, 373.55, 373.35, 373.75, 374.85, 376.65, 379.1, 382.1, 385.8, 390.25, 395.3, 401.1, 407.45, 414.55, 422.3, 430.7, 439.75, 449.6, 460.0, 471.1, 482.75, 495.15, 508.25, 522.0, 536.4, 551.45, 567.25, 583.65, 578.4, 565.1, 552.25, 540.15, 528.7, 517.95, 507.85, 498.5, 489.8, 481.7, 474.25, 467.5, 461.45, 456.1, 451.3, 447.25, 443.8, 441.1, 439.0, 437.55, 436.8, 436.7, 437.3, 438.5, 440.45, 443.1, 446.3, 450.25, 454.8, 460.1, 466.0, 472.6, 479.85, 487.8, 496.35, 505.6, 515.55, 526.1, 537.35, 549.3, 561.85, 575.1, 588.0, 576.3, 565.4, 555.2, 545.6, 536.65, 528.4, 520.75, 513.85, 507.65, 502.1, 497.15, 492.85, 489.3, 486.35, 484.15, 482.6, 481.6, 481.4, 481.75, 482.8, 484.6, 487.1, 490.1, 493.85, 498.25, 503.3, 509.1, 515.5, 522.55, 530.3, 538.65, 547.75, 557.55, 567.85, 579.1, 586.5, 576.85, 567.95, 559.75, 552.25, 545.3, 539.1, 533.45, 528.55, 524.3, 520.75, 517.85, 515.6, 514.1, 513.1, 512.85, 513.35, 514.35, 516.15, 518.55, 521.65, 525.45, 529.85, 534.85, 540.7, 547.15, 554.25, 562.1, 570.45, 579.5, 587.65, 579.65, 572.3, 565.6, 559.6, 554.15, 549.45, 545.45, 542.1, 539.35, 537.3, 535.85, 535.25, 535.2, 535.75, 537.1, 539.1, 541.65, 544.95, 548.85, 553.65, 558.85, 564.8, 571.45, 578.75, 586.65, 583.0, 576.8, 571.3, 566.35, 562.2, 558.6, 555.65, 553.45, 552.0, 551.1, 550.85, 551.3, 552.35, 554.15, 556.65, 559.7, 563.5, 567.85, 573.1, 578.75, 585.3, 585.3, 580.1, 575.45, 571.5, 568.3, 565.7, 563.75, 562.55, 561.85, 562.0, 562.75, 564.1, 566.25, 569.1, 572.45, 576.45, 581.25, 586.6, 585.1, 580.95, 577.35, 574.5, 572.3, 570.75, 569.85, 569.7, 570.2, 571.25, 573.15, 575.6, 578.65, 582.5, 587.0, 585.65, 582.2, 579.5, 577.45, 576.1, 575.3, 575.3, 575.85, 577.15, 579.1, 581.7, 584.95, 588.1, 584.85, 582.45, 580.65, 579.6, 579.1, 579.3, 580.15, 581.8, 584.0, 586.85, 587.0, 584.65, 583.1, 582.1, 581.85, 582.25, 583.3, 585.1, 587.4, 587.0, 585.25, 584.2, 583.8, 584.1, 585.1, 586.6, 588.1, 586.45, 585.45, 585.25, 585.5, 586.5, 588.25, 587.1, 586.25, 586.15, 586.65, 587.8, 587.6, 586.85, 586.85, 587.45, 588.1, 587.4, 587.35, 587.85, 588.0, 587.65, 587.85, 588.1, 587.85, 588.15, 588.1, 588.1, 588.1, 588.15, 588.2, 588.3, 588.3, 588.3, 588.35, 588.35, 588.35, 588.35, 588.4, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35, 588.35];
+    const CX = 640;
+    const R = 33.9;
+    const BG = [6, 14, 21];
+
+    // Sphere lighting fitted to the reference ball.
+    const LIGHT = (() => {
+      const v = [-0.40, -0.70, 0.5916079783099617];
+      const n = Math.hypot(v[0], v[1], v[2]);
+      return [v[0] / n, v[1] / n, v[2] / n];
+    })();
+    const BASE = [58.5147, 138.3490, 220.8667];
+    const SCALE = [39.2193, 57.1598, 27.8180];
+
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const image = ctx.createImageData(W, H);
+    const pixels = image.data;
+
+    function put(x, y, r, g, b) {
+      const i = (y * W + x) * 4;
+      pixels[i] = r;
+      pixels[i + 1] = g;
+      pixels[i + 2] = b;
+      pixels[i + 3] = 255;
+    }
+
+    function mix(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function drawLine() {
+      // Soft slate rule measured from the reference frame.
+      const rows = [
+        [620, 5, 14, 25, 0.35],
+        [621, 24, 33, 44, 1],
+        [622, 82, 103, 124, 1],
+        [623, 80, 101, 122, 1],
+        [624, 87, 102, 120, 1],
+        [625, 20, 35, 53, 1],
+        [626, 4, 14, 22, 0.4],
+      ];
+      const x0 = 169, x1 = 1111;
+      for (const [y, r, g, b, alpha] of rows) {
+        for (let x = x0; x <= x1; x++) {
+          let edge = 1;
+          if (x < x0 + 3) edge = (x - x0 + 1) / 4;
+          if (x > x1 - 3) edge = (x1 - x + 1) / 4;
+          const a = alpha * edge;
+          const i = (y * W + x) * 4;
+          pixels[i] = Math.round(mix(pixels[i], r, a));
+          pixels[i + 1] = Math.round(mix(pixels[i + 1], g, a));
+          pixels[i + 2] = Math.round(mix(pixels[i + 2], b, a));
+        }
+      }
+    }
+
+    function drawBall(cy) {
+      const y0 = Math.max(0, Math.floor(cy - R - 2));
+      const y1 = Math.min(H - 1, Math.ceil(cy + R + 2));
+      const x0 = Math.max(0, Math.floor(CX - R - 2));
+      const x1 = Math.min(W - 1, Math.ceil(CX + R + 2));
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const dx = x + 0.5 - CX;
+          const dy = y + 0.5 - cy;
+          const dist = Math.hypot(dx, dy);
+          const cover = Math.max(0, Math.min(1, R + 0.5 - dist));
+          if (cover <= 0) continue;
+          const nx = dx / R;
+          const ny = dy / R;
+          const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+          const ndot = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+          const i = (y * W + x) * 4;
+          for (let c = 0; c < 3; c++) {
+            const shade = Math.max(0, Math.min(255, BASE[c] + SCALE[c] * ndot));
+            pixels[i + c] = Math.round(mix(pixels[i + c], shade, cover));
+          }
+        }
+      }
+    }
+
+    function clear() {
+      for (let i = 0; i < pixels.length; i += 4) {
+        pixels[i] = BG[0];
+        pixels[i + 1] = BG[1];
+        pixels[i + 2] = BG[2];
+        pixels[i + 3] = 255;
+      }
+    }
+
+    function cyAt(frame) {
+      if (frame <= 0) return CYS[0];
+      if (frame >= CYS.length - 1) return CYS[CYS.length - 1];
+      const i = Math.floor(frame);
+      const t = frame - i;
+      return CYS[i] + (CYS[i + 1] - CYS[i]) * t;
+    }
+
+    function render(frame) {
+      clear();
+      drawLine();
+      drawBall(cyAt(frame));
+      ctx.putImageData(image, 0, 0);
+    }
+
+    const params = new URLSearchParams(location.search);
+    const frozen = params.has("frame") ? Number(params.get("frame")) : null;
+    const HOLD = 36; // frames of rest before replay
+    const LOOP = CYS.length + HOLD;
+
+    let start = performance.now();
+    function tick(now) {
+      if (frozen !== null && Number.isFinite(frozen)) {
+        render(frozen);
+        return;
+      }
+      const elapsed = (now - start) / 1000;
+      let frame = elapsed * FPS;
+      if (frame >= LOOP) {
+        start = now;
+        frame = 0;
+      } else if (frame >= CYS.length - 1) {
+        frame = CYS.length - 1;
+      }
+      render(frame);
+      requestAnimationFrame(tick);
+    }
+
+    canvas.addEventListener("click", () => {
+      start = performance.now();
+    });
+
+    if (frozen !== null && Number.isFinite(frozen)) render(frozen);
+    else requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendulum</title>
+<style>
+  body { margin:0; background:#060e15; display:grid; place-items:center; height:100dvh }
+  canvas { width:min(100vw,177.77778dvh); aspect-ratio:16/9 }
+</style>
+<canvas width="1280" height="720" aria-label="Blue pendulum swinging on a silver rod"></canvas>
+<script>
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const scale = Math.max(1, Math.min(3, window.devicePixelRatio * canvas.clientWidth / 1280));
+canvas.width = Math.round(1280 * scale);
+canvas.height = Math.round(720 * scale);
+ctx.scale(canvas.width / 1280, canvas.height / 720);
+
+function circle(x, y, radius, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function draw(seconds) {
+  // Odd harmonics capture the slight slowdown near the turning points.
+  const phase = 2.33230236 * seconds - 0.000728;
+  const angle = 0.923324 * Math.cos(phase) - 0.0042674 * Math.cos(3 * phase)
+              + 0.0000208 * Math.cos(5 * phase) - 0.0000259 * Math.cos(7 * phase);
+  const px = 640.45, py = 144.4, length = 396;
+  const x = px + length * Math.sin(angle);
+  const y = py + length * Math.cos(angle);
+  ctx.fillStyle = '#060e15';
+  ctx.fillRect(0, 0, 1280, 720);
+  ctx.strokeStyle = '#a6bed4';
+  ctx.lineWidth = 5.4;
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  circle(px, py, 9.6, '#abc7db');
+  circle(px, py, 4.9, '#14283d');
+
+  const light = ctx.createRadialGradient(x-15, y-29, 0, x-15, y-29, 68);
+  light.addColorStop(0, '#63c8fc');
+  light.addColorStop(.27, '#5cbaf4');
+  light.addColorStop(.5, '#50a9ed');
+  light.addColorStop(.75, '#3e90e0');
+  light.addColorStop(1, '#2468ce');
+  circle(x, y, 34, light);
+}
+
+let start;
+function tick(now) {
+  start ??= now;
+  draw((now - start) / 1000);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+</script>
+</html>

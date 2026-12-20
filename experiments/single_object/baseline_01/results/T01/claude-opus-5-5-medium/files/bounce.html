@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bouncing Ball</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #060e15; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+  const W = 1280, H = 720;
+  const BG = '#060e15';
+  const FLOOR = { x1: 169, x2: 1111, y: 623, width: 3, color: '#526779' };
+  const BALL = { x: 640, r: 33.2, apexY: 155.7, floorY: 588.5 };
+  const PERIOD = 1.2;
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  function ballY(t) {
+    const p = (t % PERIOD) / (PERIOD / 2);
+    const s = p <= 1 ? p : 2 - p;
+    return BALL.apexY + (BALL.floorY - BALL.apexY) * s * s;
+  }
+
+  function draw(t) {
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = FLOOR.color;
+    ctx.lineWidth = FLOOR.width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(FLOOR.x1, FLOOR.y);
+    ctx.lineTo(FLOOR.x2, FLOOR.y);
+    ctx.stroke();
+
+    const y = ballY(t);
+    const r = BALL.r;
+    const ux = 0.46 * 34, uy = 0.888 * 34;
+    const g = ctx.createLinearGradient(BALL.x - ux, y - uy, BALL.x + ux, y + uy);
+    g.addColorStop(0, '#6ad0ff');
+    g.addColorStop(1, '#307bd6');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(BALL.x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  window.renderAt = draw;
+  if (!new URLSearchParams(location.search).has('manual')) {
+    const start = performance.now();
+    (function loop(now) {
+      draw((now - start) / 1000);
+      requestAnimationFrame(loop);
+    })(start);
+  }
+</script>
+</body>
+</html>

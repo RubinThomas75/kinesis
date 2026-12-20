@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendulum</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #060e15; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720;
+const PIVOT = { x: 640, y: 144 };
+const LENGTH = 396;
+const BOB_R = 33.7;
+const K = 6.06;                 // g / L in s^-2  (g ≈ 2400 px/s²)
+const THETA0 = 0.92014;         // ≈ 52.72°, released from rest on the right
+const STEP = 1 / 60, SUBSTEPS = 20;
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const dpr = Math.max(1, window.devicePixelRatio || 1);
+canvas.width = W * dpr;
+canvas.height = H * dpr;
+ctx.scale(dpr, dpr);
+
+let theta = THETA0, omega = 0;
+
+function deriv(t, w) { return [w, -K * Math.sin(t)]; }
+
+function rk4(h) {
+  const a = deriv(theta, omega);
+  const b = deriv(theta + h / 2 * a[0], omega + h / 2 * a[1]);
+  const c = deriv(theta + h / 2 * b[0], omega + h / 2 * b[1]);
+  const d = deriv(theta + h * c[0], omega + h * c[1]);
+  theta += h / 6 * (a[0] + 2 * b[0] + 2 * c[0] + d[0]);
+  omega += h / 6 * (a[1] + 2 * b[1] + 2 * c[1] + d[1]);
+}
+
+function step() {
+  for (let i = 0; i < SUBSTEPS; i++) rk4(STEP / SUBSTEPS);
+}
+
+function draw() {
+  ctx.fillStyle = '#060e15';
+  ctx.fillRect(0, 0, W, H);
+
+  const bx = PIVOT.x + LENGTH * Math.sin(theta);
+  const by = PIVOT.y + LENGTH * Math.cos(theta);
+
+  ctx.strokeStyle = '#a8bfd6';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(PIVOT.x, PIVOT.y);
+  ctx.lineTo(bx, by);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(PIVOT.x, PIVOT.y, 7, 0, Math.PI * 2);
+  ctx.fillStyle = '#172a40';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#acc6d8';
+  ctx.stroke();
+
+  const g = ctx.createLinearGradient(bx - BOB_R, by - BOB_R, bx + BOB_R, by + BOB_R);
+  g.addColorStop(0, '#66c8f8');
+  g.addColorStop(0.25, '#60c0f8');
+  g.addColorStop(0.5, '#51aaec');
+  g.addColorStop(0.75, '#3888dc');
+  g.addColorStop(0.85, '#3270c8');
+  g.addColorStop(1, '#2a5fb8');
+  ctx.beginPath();
+  ctx.arc(bx, by, BOB_R, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+}
+
+// Deterministic fixed-step clock; ?frame=N renders a single frame for capture.
+const params = new URLSearchParams(location.search);
+if (params.has('frame')) {
+  window.renderFrame = n => {
+    theta = THETA0; omega = 0;
+    for (let i = 0; i < n; i++) step();
+    draw();
+  };
+  window.renderFrame(parseInt(params.get('frame'), 10) || 0);
+} else {
+  let last = null, acc = 0;
+  function loop(ts) {
+    if (last === null) last = ts;
+    acc += Math.min(0.25, (ts - last) / 1000);
+    last = ts;
+    while (acc >= STEP) { step(); acc -= STEP; }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

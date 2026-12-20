@@ -1,0 +1,6 @@
+Playback instructions
+
+These are the original collected files. They were not regenerated or repaired.
+
+Canvas source is included as submitted. It is not a standalone HTML page:
+- source.canvas.tsx

@@ -1,0 +1,12 @@
+Playback instructions
+
+These are the original collected files. They were not regenerated or repaired.
+
+Play the video files with any MP4/WebM player:
+- recording_demo.mp4
+
+Canvas source is included as submitted. It is not a standalone HTML page:
+- source.canvas.tsx
+
+Implementation scripts are included unchanged and were not executed during collection:
+- bounce.py

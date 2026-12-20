@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bouncing Ball</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #070f16; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  canvas { width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; display: block; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1280" height="720"></canvas>
+<script>
+const W = 1280, H = 720;
+const DURATION = 8;
+
+const BALL_R = 34;
+const BALL_X = 640;
+const FLOOR_Y = 622;
+const START_Y = 156;
+const GRAVITY = 2400;
+const RESTITUTION = 0.84;
+const MIN_BOUNCE_V = 40;
+
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+
+function ballY(t) {
+  const rest = FLOOR_Y - BALL_R;
+  const drop = rest - START_Y;
+  const tHit = Math.sqrt(2 * drop / GRAVITY);
+  if (t < tHit) return START_Y + 0.5 * GRAVITY * t * t;
+  t -= tHit;
+  let v = GRAVITY * tHit * RESTITUTION;
+  while (v > MIN_BOUNCE_V) {
+    const flight = 2 * v / GRAVITY;
+    if (t < flight) return rest - (v * t - 0.5 * GRAVITY * t * t);
+    t -= flight;
+    v *= RESTITUTION;
+  }
+  return rest;
+}
+
+function renderAt(t) {
+  ctx.fillStyle = '#070f16';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#53697f';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(170, 623.5);
+  ctx.lineTo(1110, 623.5);
+  ctx.stroke();
+
+  const y = ballY(t);
+  const dx = 0.454 * 45.7, dy = 0.891 * 45.7;
+  const g = ctx.createLinearGradient(BALL_X - dx, y - dy, BALL_X + dx, y + dy);
+  g.addColorStop(0, '#7ce6ff');
+  g.addColorStop(1, '#2a76d7');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(BALL_X, y, BALL_R, 0, Math.PI * 2);
+  ctx.fill();
+}
+window.renderAt = renderAt;
+
+if (!new URLSearchParams(location.search).has('manual')) {
+  let start = null;
+  const loop = (now) => {
+    if (start === null) start = now;
+    renderAt(((now - start) / 1000) % DURATION);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+} else {
+  renderAt(0);
+}
+</script>
+</body>
+</html>

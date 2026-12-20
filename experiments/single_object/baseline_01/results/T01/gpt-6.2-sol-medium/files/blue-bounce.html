@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#060e15">
+    <title>Blue Bounce</title>
+    <style>
+      :root { background: #060e15; }
+      body { margin: 0; overflow: hidden; }
+      svg { display: block; width: 100vw; height: 100vh; height: 100dvh; }
+
+      .ball {
+        animation: bounce 1.2s infinite;
+      }
+
+      @keyframes bounce {
+        0% {
+          transform: translateY(0);
+          animation-timing-function: cubic-bezier(.333333, 0, .666667, .333333);
+        }
+        50% {
+          transform: translateY(432px);
+          animation-timing-function: cubic-bezier(.333333, .666667, .666667, 1);
+        }
+        100% { transform: translateY(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .ball { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 1280 720" role="img" aria-labelledby="scene-title scene-description">
+      <title id="scene-title">Blue Bounce</title>
+      <desc id="scene-description">A shaded blue ball repeatedly falls and rebounds above a thin line on a dark background.</desc>
+      <defs>
+        <radialGradient id="ball-light" gradientUnits="userSpaceOnUse" cx="625.6" cy="125.8" r="71.1" fx="604.4" fy="93.8">
+          <stop offset=".35" stop-color="#66cafc" />
+          <stop offset=".674" stop-color="#51aaec" />
+          <stop offset="1" stop-color="#2971d1" />
+        </radialGradient>
+      </defs>
+      <path d="M170 624H1110" stroke="#52677b" stroke-width="4" stroke-linecap="round" />
+      <circle class="ball" cx="640" cy="156" r="34" fill="url(#ball-light)" />
+    </svg>
+  </body>
+</html>

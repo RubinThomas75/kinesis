@@ -1,0 +1,10 @@
+Playback instructions
+
+These are the original collected files. They were not regenerated or repaired.
+
+Open the HTML file in a browser:
+- pendulum.html
+
+Play the video files with any MP4/WebM player:
+- pendulum_live_playback.webm
+- recreated.mp4

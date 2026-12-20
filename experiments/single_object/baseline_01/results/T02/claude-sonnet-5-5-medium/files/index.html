@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset=utf-8><title>Bouncing ball</title>
+<style>
+html,body{margin:0;height:100%;background:#060e15;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:#060e15}
+#ground{position:absolute;left:168px;top:622px;width:945px;height:2px;background:#50657a}
+#ball{position:absolute;left:606.5px;top:0;width:67px;height:67px;border-radius:50%;
+background:radial-gradient(circle at 40% 25%,#5bbefa 0%,#43a2ec 55%,#327dda 100%)}
+</style>
+<div id=stage><div id=ground></div><div id=ball></div></div>
+<script>
+const G=2400,E=0.84,START=156,REST=588,DUR=8;
+const ball=document.getElementById('ball'),stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);
+stage.style.transform=`scale(${s}) translate(-50%,-50%)`;stage.style.transformOrigin='0 0';
+stage.style.left=innerWidth/2+'px';stage.style.top=innerHeight/2+'px';
+stage.style.transform=`translate(${-640*s}px,${-360*s}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+function yAt(t){let y=START,v=0,h=REST-START,tt=0;
+let fall=Math.sqrt(2*h/G);
+if(t<fall)return START+.5*G*t*t;
+t-=fall;let vi=Math.sqrt(2*G*h)*E;
+while(vi>40){const T=2*vi/G;if(t<T){return REST-(vi*t-.5*G*t*t)}t-=T;vi*=E}
+return REST}
+const t0=performance.now();
+(function f(n){const t=((n-t0)/1000)%DUR;ball.style.top=(yAt(t)-33.5)+'px';requestAnimationFrame(f)})(t0);
+</script>

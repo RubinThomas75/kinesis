@@ -1,0 +1,12 @@
+Playback instructions
+
+These are the original collected files. They were not regenerated or repaired.
+
+Play the video files with any MP4/WebM player:
+- pendulum.mp4
+
+Canvas source is included as submitted. It is not a standalone HTML page:
+- damped-pendulum.canvas.tsx
+
+Implementation scripts are included unchanged and were not executed during collection:
+- render-pendulum-41bc8d.mjs

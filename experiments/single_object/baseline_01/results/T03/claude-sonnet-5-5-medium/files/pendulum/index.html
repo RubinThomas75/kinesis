@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>Pendulum</title>
+<style>html,body{margin:0;height:100%;background:#040d12;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style>
+<canvas id=c width=1280 height=720></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const PX=640,PY=144,L=396,R=27,A0=52.6*Math.PI/180;
+const k=Math.pow(2*Math.PI/2.7/1.068,2);
+let th=A0,w=0,last=performance.now();
+function step(dt){w+=-k*Math.sin(th)*dt;th+=w*dt}
+function draw(){
+ x.fillStyle='#040d12';x.fillRect(0,0,1280,720);
+ const bx=PX+L*Math.sin(th),by=PY+L*Math.cos(th);
+ x.strokeStyle='#a9bfd3';x.lineWidth=3;x.lineCap='round';
+ x.beginPath();x.moveTo(PX,PY);x.lineTo(bx,by);x.stroke();
+ const g=x.createLinearGradient(bx,by-R,bx,by+R);g.addColorStop(0,'#5cc0fb');g.addColorStop(1,'#2a6fd0');
+ x.fillStyle=g;x.beginPath();x.arc(bx,by,R,0,7);x.fill();
+ x.fillStyle='#040d12';x.strokeStyle='#a9bfd3';x.lineWidth=3;
+ x.beginPath();x.arc(PX,PY,5,0,7);x.fill();x.stroke();
+}
+function loop(t){let dt=Math.min((t-last)/1000,.05);last=t;
+ for(let i=0;i<10;i++)step(dt/10);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>

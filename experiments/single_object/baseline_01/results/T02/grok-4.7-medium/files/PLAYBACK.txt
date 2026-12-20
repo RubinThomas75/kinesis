@@ -1,0 +1,6 @@
+Playback instructions
+
+These are the original collected files. They were not regenerated or repaired.
+
+Open the HTML file in a browser:
+- index.html

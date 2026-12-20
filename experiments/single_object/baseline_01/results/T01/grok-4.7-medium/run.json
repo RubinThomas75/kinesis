@@ -1,0 +1,11 @@
+{
+  "trial": "T01",
+  "model": "grok-4.7-medium",
+  "input_sha256": "5ecf7353b8431b431cf99951a1f0d3c074cee643dd54fc10c3df91c40391ff59",
+  "observed_sha256": null,
+  "status": "submitted",
+  "notes": "Original reconstruction artifacts collected after generation ended. Collection requested unchanged file copies; no regeneration, repair, or scoring. Excluded copies of the input clip or comparison renders: reference_vs_recreation.mp4. elapsed_s, cost_usd, tokens, and observed_sha256 were unavailable from worker metadata. Lead dispatched this worker because nested coordinator launch was unavailable.",
+  "elapsed_s": null,
+  "cost_usd": null,
+  "tokens": null
+}

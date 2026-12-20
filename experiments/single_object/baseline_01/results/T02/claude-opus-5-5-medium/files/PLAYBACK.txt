@@ -1,0 +1,18 @@
+Playback instructions
+
+These are the original collected files. They were not regenerated or repaired.
+
+Open the HTML file in a browser:
+- bouncing-ball.html
+- work/bounce.html
+
+Play the video files with any MP4/WebM player:
+- bouncing-ball-live-browser.webm
+- bouncing-ball-recreation.mp4
+
+Implementation scripts are included unchanged and were not executed during collection:
+- work/an.py
+- work/fit.py
+- work/live.js
+- work/render.js
+- work/tr.py

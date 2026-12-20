@@ -1,0 +1,1 @@
+Recreated the blue ball’s bounce, gradient shading, and floor line. The [8-second MP4](/opt/cursor/artifacts/blue-bounce.mp4) matches the reference’s 720p resolution and 60 fps. The [editable HTML]([worker-store]/blue-bounce.html) loops continuously in a browser.

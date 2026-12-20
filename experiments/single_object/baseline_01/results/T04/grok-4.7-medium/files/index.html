@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Damped Pendulum</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #060e15;
+      overflow: hidden;
+    }
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+    }
+    canvas {
+      width: min(100vw, calc(100dvh * 16 / 9));
+      height: auto;
+      aspect-ratio: 16 / 9;
+      display: block;
+      background: #060e15;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1280" height="720" aria-label="Blue pendulum swinging and settling"></canvas>
+  <script>
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+
+    const W = 1280;
+    const H = 720;
+    const PIVOT_X = 640;
+    const PIVOT_Y = 144.0;
+    const LENGTH = 396.35;
+    const BOB_R = 34.0;
+    const ROD_W = 5.15;
+    const RING_OUTER = 9.45;
+    const RING_INNER = 4.55;
+    const DURATION = 8;
+
+    // Fitted to the source clip: theta'' + c theta' + omega^2 sin(theta) = 0
+    const THETA0 = 52.786478897565416 * Math.PI / 180;
+    const OMEGA = 2.46;
+    const DAMPING = 1.16;
+    const DT = 1 / 480;
+
+    const BG = "#060e15";
+    const METAL = "#a9c5d8";
+    const METAL_RING = "#b0cbe0";
+
+    function fitCanvas() {
+      const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+      const cssW = canvas.clientWidth || W;
+      const scale = dpr * cssW / W;
+      canvas.width = Math.round(W * scale);
+      canvas.height = Math.round(H * scale);
+      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    }
+
+    function accel(theta, vel) {
+      return -OMEGA * OMEGA * Math.sin(theta) - DAMPING * vel;
+    }
+
+    function step(theta, vel, dt) {
+      const k1t = vel;
+      const k1v = accel(theta, vel);
+      const k2t = vel + 0.5 * dt * k1v;
+      const k2v = accel(theta + 0.5 * dt * k1t, vel + 0.5 * dt * k1v);
+      const k3t = vel + 0.5 * dt * k2v;
+      const k3v = accel(theta + 0.5 * dt * k2t, vel + 0.5 * dt * k2v);
+      const k4t = vel + dt * k3v;
+      const k4v = accel(theta + dt * k3t, vel + dt * k3v);
+      return [
+        theta + dt * (k1t + 2 * k2t + 2 * k3t + k4t) / 6,
+        vel + dt * (k1v + 2 * k2v + 2 * k3v + k4v) / 6,
+      ];
+    }
+
+    function angleAt(seconds) {
+      const t = Math.max(0, Math.min(DURATION, seconds));
+      let theta = THETA0;
+      let vel = 0;
+      let elapsed = 0;
+      while (elapsed + DT <= t + 1e-12) {
+        [theta, vel] = step(theta, vel, DT);
+        elapsed += DT;
+      }
+      const remain = t - elapsed;
+      if (remain > 1e-9) [theta, vel] = step(theta, vel, remain);
+      return theta;
+    }
+
+    function drawBob(x, y) {
+      const glow = ctx.createRadialGradient(x - 14, y - 26, 2, x - 6, y - 8, 46);
+      glow.addColorStop(0.00, "#6ecbfe");
+      glow.addColorStop(0.22, "#5cbcf5");
+      glow.addColorStop(0.48, "#4eaaee");
+      glow.addColorStop(0.72, "#3d93e2");
+      glow.addColorStop(1.00, "#2a74d4");
+      ctx.beginPath();
+      ctx.arc(x, y, BOB_R, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+    }
+
+    function draw(seconds) {
+      const theta = angleAt(seconds);
+      const x = PIVOT_X + LENGTH * Math.sin(theta);
+      const y = PIVOT_Y + LENGTH * Math.cos(theta);
+
+      ctx.fillStyle = BG;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = METAL;
+      ctx.lineWidth = ROD_W;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(PIVOT_X, PIVOT_Y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(PIVOT_X, PIVOT_Y, RING_OUTER, 0, Math.PI * 2);
+      ctx.fillStyle = METAL_RING;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(PIVOT_X, PIVOT_Y, RING_INNER, 0, Math.PI * 2);
+      ctx.fillStyle = BG;
+      ctx.fill();
+
+      drawBob(x, y);
+    }
+
+    const params = new URLSearchParams(location.search);
+    const frozen = params.has("t") ? Number(params.get("t")) : null;
+
+    fitCanvas();
+    window.addEventListener("resize", () => {
+      fitCanvas();
+      if (frozen != null && Number.isFinite(frozen)) draw(frozen);
+    });
+
+    if (frozen != null && Number.isFinite(frozen)) {
+      draw(frozen);
+    } else {
+      let start = null;
+      let holding = false;
+      function tick(now) {
+        if (start == null) start = now;
+        const t = (now - start) / 1000;
+        if (t >= DURATION) {
+          draw(DURATION);
+          holding = true;
+          return;
+        }
+        draw(t);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      canvas.addEventListener("click", () => {
+        if (!holding) return;
+        holding = false;
+        start = null;
+        requestAnimationFrame(tick);
+      });
+    }
+  </script>
+</body>
+</html>

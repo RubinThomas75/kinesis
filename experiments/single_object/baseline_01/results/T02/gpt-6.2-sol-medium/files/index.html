@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060e15">
+  <title>Bouncing Ball</title>
+  <style>
+    html, body {
+      margin: 0;
+      background: #060e15;
+    }
+
+    .stage {
+      display: block;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      padding: 0;
+      border: 0;
+      background: inherit;
+      cursor: pointer;
+    }
+
+    .stage:focus-visible {
+      outline: 2px solid #61c2f9;
+      outline-offset: -6px;
+    }
+
+    .stage svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <button class="stage" type="button" aria-label="Play bouncing ball animation">
+      <svg viewBox="0 0 1280 720" aria-hidden="true">
+        <defs>
+          <radialGradient id="ball-color" gradientUnits="userSpaceOnUse" cx="622" cy="127" r="68">
+            <stop offset="0" stop-color="#62c3fa"/>
+            <stop offset=".29" stop-color="#5ebdf6"/>
+            <stop offset=".51" stop-color="#54afee"/>
+            <stop offset=".66" stop-color="#4a9fe7"/>
+            <stop offset=".81" stop-color="#3d8dde"/>
+            <stop offset="1" stop-color="#2a70d0"/>
+          </radialGradient>
+        </defs>
+        <path d="M170 623.5H1110" fill="none" stroke="#52677b" stroke-width="4" stroke-linecap="round"/>
+        <circle id="ball" cx="640" cy="156" r="34.5" fill="url(#ball-color)"/>
+      </svg>
+    </button>
+  </main>
+  <script>
+    const duration = 8;
+    const startY = 156;
+    const floorY = 588;
+    const gravity = 2400;
+    const restitution = 0.84;
+    const fall = 'cubic-bezier(0.333333, 0, 0.666667, 0.333333)';
+    const rise = 'cubic-bezier(0.333333, 0.666667, 0.666667, 1)';
+
+    function pose(time, y, easing = 'linear') {
+      return { offset: time / duration, transform: `translateY(${y - startY}px)`, easing };
+    }
+
+    // Break the trajectory at each impact and apex. Quadratic easing gives the
+    // same constant acceleration between them, independent of display refresh rate.
+    const frames = [pose(0, startY, fall)];
+    let impact = Math.sqrt(2 * (floorY - startY) / gravity);
+    let reboundSpeed = gravity * impact * restitution;
+    while (reboundSpeed ** 2 / (2 * gravity) >= 1) {
+      const riseTime = reboundSpeed / gravity;
+      const height = reboundSpeed * riseTime / 2;
+      frames.push(pose(impact, floorY, rise));
+      frames.push(pose(impact + riseTime, floorY - height, fall));
+      impact += 2 * riseTime;
+      reboundSpeed *= restitution;
+    }
+    frames.push(pose(impact, floorY), pose(duration, floorY));
+
+    const stage = document.querySelector('.stage');
+    const playback = document.querySelector('#ball').animate(frames, {
+      duration: duration * 1000,
+      fill: 'both',
+    });
+
+    function setLabel(action) {
+      stage.setAttribute('aria-label', `${action} bouncing ball animation`);
+    }
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      playback.pause();
+    } else {
+      setLabel('Pause');
+    }
+
+    playback.onfinish = () => setLabel('Replay');
+    stage.addEventListener('click', () => {
+      if (playback.playState === 'running') {
+        playback.pause();
+        setLabel('Resume');
+      } else {
+        playback.play();
+        setLabel('Pause');
+      }
+    });
+  </script>
+</body>
+</html>

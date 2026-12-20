@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Damped pendulum</title>
+<style>
+body {margin:0;background:#060e15;display:grid;place-items:center;height:100dvh}
+canvas {width:min(100vw,177.77778dvh);cursor:replay}
+</style>
+<canvas width="1280" height="720" aria-label="A blue pendulum slowing to a stop. Click to replay."></canvas>
+<script>
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+// Integrate at the source frame rate, independent of display refresh.
+const angles = [];
+let angle = 0.919765, velocity = 0.00066878;
+for (let i = 0; i < 480; i++) {
+  angles.push(angle);
+  velocity -= 0.001667073 * Math.sin(angle) + 0.01915743 * velocity;
+  angle += velocity;
+}
+function disk(x,y,r,fill) {
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,2*Math.PI);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+function draw(frame) {
+  const a = angles[frame];
+  const x = 640.45 + 396*Math.sin(a), y = 144 + 396*Math.cos(a);
+  ctx.fillStyle = "#060e15";
+  ctx.fillRect(0,0,1280,720);
+  ctx.beginPath();
+  ctx.moveTo(640,144);
+  ctx.lineTo(x,y);
+  ctx.lineWidth = 5.4;
+  ctx.strokeStyle = "#a2bbd2";
+  ctx.stroke();
+  disk(640,144,9.5,"#adc7d9");
+  disk(640,144,4.5,"#192a40");
+  const blue = ctx.createRadialGradient(x-16,y-30,0,x-16,y-30,69);
+  blue.addColorStop(0,"#63c7fa");
+  blue.addColorStop(.25,"#5ebef7");
+  blue.addColorStop(.5,"#53aeef");
+  blue.addColorStop(.75,"#4096e3");
+  blue.addColorStop(1,"#2671d0");
+  disk(x,y,34,blue);
+}
+let start, last;
+function play(now) {
+  start ??= now;
+  const frame = Math.floor((now-start)*.06)%480;
+  if (frame !== last) draw(frame);
+  last = frame;
+  requestAnimationFrame(play);
+}
+canvas.onclick = () => { start = undefined; };
+requestAnimationFrame(play);
+</script>

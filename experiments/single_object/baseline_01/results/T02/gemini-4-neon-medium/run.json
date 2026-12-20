@@ -1,0 +1,11 @@
+{
+  "trial": "T02",
+  "model": "gemini-4-neon-medium",
+  "input_sha256": "2e9cba5cf5f8638b87a8de31cbb020a0b0b3224ff57002dbe9a76b4b3e0500ae",
+  "observed_sha256": null,
+  "status": "submitted",
+  "notes": "Original reconstruction artifacts collected after generation ended. Collection requested unchanged file copies; no regeneration, repair, or scoring. elapsed_s, cost_usd, tokens, and observed_sha256 were unavailable from worker metadata. Lead dispatched this worker because nested coordinator launch was unavailable.",
+  "elapsed_s": null,
+  "cost_usd": null,
+  "tokens": null
+}
