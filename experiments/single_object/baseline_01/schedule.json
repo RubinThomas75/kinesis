@@ -1,0 +1,61 @@
+{
+  "instruction": "Watch this video and recreate the animation as closely as you can.",
+  "models": [
+    "claude-opus-5-5-medium",
+    "claude-sonnet-5-5-medium",
+    "gemini-4-neon-medium",
+    "gpt-6.2-sol-medium",
+    "gpt-6.3-astra-medium",
+    "grok-4.7-medium"
+  ],
+  "trials": {
+    "T01": {
+      "url": "https://raw.githubusercontent.com/RubinThomas75/clip-assets/a16a1ca9c359e7f7bbab549445e30f9609ac31c7/7ad13c/clip.mp4",
+      "sha256": "5ecf7353b8431b431cf99951a1f0d3c074cee643dd54fc10c3df91c40391ff59",
+      "order": [
+        "grok-4.7-medium",
+        "gpt-6.2-sol-medium",
+        "claude-sonnet-5-5-medium",
+        "gpt-6.3-astra-medium",
+        "claude-opus-5-5-medium",
+        "gemini-4-neon-medium"
+      ]
+    },
+    "T02": {
+      "url": "https://raw.githubusercontent.com/RubinThomas75/clip-assets/a16a1ca9c359e7f7bbab549445e30f9609ac31c7/f108a9/clip.mp4",
+      "sha256": "2e9cba5cf5f8638b87a8de31cbb020a0b0b3224ff57002dbe9a76b4b3e0500ae",
+      "order": [
+        "gemini-4-neon-medium",
+        "gpt-6.2-sol-medium",
+        "gpt-6.3-astra-medium",
+        "claude-opus-5-5-medium",
+        "claude-sonnet-5-5-medium",
+        "grok-4.7-medium"
+      ]
+    },
+    "T03": {
+      "url": "https://raw.githubusercontent.com/RubinThomas75/clip-assets/a16a1ca9c359e7f7bbab549445e30f9609ac31c7/903e5a/clip.mp4",
+      "sha256": "2c6e9b13630b668585e5641efe7e5267d147964ec7a93ac35e130ea56d0f8045",
+      "order": [
+        "claude-sonnet-5-5-medium",
+        "grok-4.7-medium",
+        "claude-opus-5-5-medium",
+        "gpt-6.2-sol-medium",
+        "gemini-4-neon-medium",
+        "gpt-6.3-astra-medium"
+      ]
+    },
+    "T04": {
+      "url": "https://raw.githubusercontent.com/RubinThomas75/clip-assets/a16a1ca9c359e7f7bbab549445e30f9609ac31c7/41bc8d/clip.mp4",
+      "sha256": "969fea73cfa3bbe9637d67687fab61b2df522f77dc4d5614093ccbddde0edfea",
+      "order": [
+        "claude-opus-5-5-medium",
+        "grok-4.7-medium",
+        "gemini-4-neon-medium",
+        "gpt-6.3-astra-medium",
+        "claude-sonnet-5-5-medium",
+        "gpt-6.2-sol-medium"
+      ]
+    }
+  }
+}
